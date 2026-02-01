@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jumeau Numérique - Simulateur de Marchés | Artefact Ventures</title>
+    <meta name="description" content="Simulateur d'optimisation des marchés publics - Artefact Ventures">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <h1>Jumeau Numérique - Simulateur de Marchés</h1>
+                <p>Simulez l'impact des améliorations sur le taux de conversion et le panier moyen • Données basées sur 101 parcours visiteurs analysés</p>
+            </div>
+            <div class="branding">
+                <div class="logo">ARTEFACT</div>
+                <div class="tagline">Revenue Intelligence Platform</div>
+                <div class="powered-by">Powered by Digital Twin Technology</div>
+            </div>
+        </header>
+
+        <div class="grid">
+            <!-- Market Selection -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="icon">📍</div>
+                    <h2>Sélection du Marché</h2>
+                </div>
+                <div class="market-selector" id="marketSelector">
+                    <!-- Populated by JS -->
+                </div>
+                <div class="stats-grid" id="baselineStats">
+                    <!-- Populated by JS -->
+                </div>
+                <div class="market-insights" id="marketInsights">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Scenarios -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="icon">🎯</div>
+                    <h2>Scénarios Prédéfinis</h2>
+                </div>
+                <div class="scenario-cards" id="scenarioCards">
+                    <!-- Populated by JS -->
+                </div>
+                <button class="btn-reset" onclick="resetSliders()">Réinitialiser</button>
+            </div>
+
+            <!-- Simulation Controls -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="icon">⚙️</div>
+                    <h2>Paramètres de Simulation</h2>
+                </div>
+
+                <div class="slider-group">
+                    <div class="slider-header">
+                        <span class="slider-title">Signalétique & Visibilité</span>
+                        <span class="slider-value" id="signaletique-value">0%</span>
+                    </div>
+                    <div class="slider-description">Bannières, affichage prix, couleurs attractives</div>
+                    <input type="range" id="signaletique" min="0" max="30" value="0" oninput="updateSimulation()">
+                </div>
+
+                <div class="slider-group">
+                    <div class="slider-header">
+                        <span class="slider-title">Réduction Files d'Attente</span>
+                        <span class="slider-value" id="files-value">0%</span>
+                    </div>
+                    <div class="slider-description">Personnel additionnel, systèmes de file efficaces</div>
+                    <input type="range" id="files" min="0" max="25" value="0" oninput="updateSimulation()">
+                </div>
+
+                <div class="slider-group">
+                    <div class="slider-header">
+                        <span class="slider-title">Points d'Attraction</span>
+                        <span class="slider-value" id="attraction-value">0%</span>
+                    </div>
+                    <div class="slider-description">Dégustations, animations, démonstrations</div>
+                    <input type="range" id="attraction" min="0" max="35" value="0" oninput="updateSimulation()">
+                </div>
+
+                <div class="slider-group">
+                    <div class="slider-header">
+                        <span class="slider-title">Réaménagement Parcours</span>
+                        <span class="slider-value" id="parcours-value">0%</span>
+                    </div>
+                    <div class="slider-description">Repositionnement kiosques, élargissement allées</div>
+                    <input type="range" id="parcours" min="0" max="25" value="0" oninput="updateSimulation()">
+                </div>
+
+                <div class="slider-group">
+                    <div class="slider-header">
+                        <span class="slider-title">Programme Fidélité</span>
+                        <span class="slider-value" id="fidelite-value">0%</span>
+                    </div>
+                    <div class="slider-description">Carte fidélité, passeport marché, récompenses</div>
+                    <input type="range" id="fidelite" min="0" max="30" value="0" oninput="updateSimulation()">
+                </div>
+
+                <div class="investment-input">
+                    <label>Investissement prévu ($):</label>
+                    <input type="number" id="investment" value="1000" oninput="updateSimulation()">
+                </div>
+            </div>
+
+            <!-- Results -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="icon">📊</div>
+                    <h2>Résultats de la Simulation</h2>
+                </div>
+
+                <div class="results-comparison">
+                    <div class="result-column baseline">
+                        <h3>Situation Actuelle</h3>
+                        <div class="result-item">
+                            <span class="label">Taux Conversion</span>
+                            <span class="value" id="base-conversion">65.0%</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="label">Panier Moyen</span>
+                            <span class="value" id="base-basket">18.50$</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="label">Arrêts/Visiteur</span>
+                            <span class="value" id="base-stops">3.5</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="label">Revenus</span>
+                            <span class="value" id="base-revenue">2,405$</span>
+                        </div>
+                    </div>
+
+                    <div class="result-column simulated">
+                        <h3>Après Améliorations</h3>
+                        <div class="result-item">
+                            <span class="label">Taux Conversion</span>
+                            <span class="value" id="sim-conversion">65.0%</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="label">Panier Moyen</span>
+                            <span class="value" id="sim-basket">18.50$</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="label">Arrêts/Visiteur</span>
+                            <span class="value" id="sim-stops">3.5</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="label">Revenus</span>
+                            <span class="value" id="sim-revenue">2,405$</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="big-result">
+                    <div class="amount" id="gain-amount">+0$</div>
+                    <div class="label">Gain Potentiel par Marché</div>
+                    <div class="roi" id="roi-display">ROI Annuel: 0%</div>
+                </div>
+            </div>
+
+            <!-- Hypotheses Section -->
+            <div class="card full-width">
+                <div class="card-header">
+                    <div class="icon">🔬</div>
+                    <h2>Hypothèses de Calcul</h2>
+                </div>
+                <div class="hypotheses-section">
+                    <h3>📐 Comment les gains sont calculés</h3>
+                    <div id="hypothesesContent">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+                <div class="methodology-note">
+                    <strong>Note méthodologique</strong>
+                    Les projections sont basées sur l'analyse de 101 parcours visiteurs réels, les observations de configuration physique de 6 marchés,
+                    et les meilleures pratiques du secteur. Les multiplicateurs d'impact sont conservateurs et tiennent compte des rendements décroissants
+                    lorsque plusieurs améliorations sont combinées.
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="card full-width">
+                <div class="card-header">
+                    <div class="icon">📈</div>
+                    <h2>Visualisation Comparative</h2>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="chart-container">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="metricsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Market Projections -->
+            <div class="card full-width">
+                <div class="card-header">
+                    <div class="icon">🏪</div>
+                    <h2>Projection par Marché</h2>
+                </div>
+                <table class="market-table">
+                    <thead>
+                        <tr>
+                            <th>Marché</th>
+                            <th>Visiteurs</th>
+                            <th>Conv. Actuelle</th>
+                            <th>Conv. Simulée</th>
+                            <th>Revenus Actuels</th>
+                            <th>Revenus Simulés</th>
+                            <th>Gain</th>
+                        </tr>
+                    </thead>
+                    <tbody id="marketProjections">
+                        <!-- Populated by JS -->
+                    </tbody>
+                    <tfoot>
+                        <tr style="background: #f0f0f0; font-weight: bold;">
+                            <td>TOTAL</td>
+                            <td id="total-visitors">-</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td id="total-current">-</td>
+                            <td id="total-simulated">-</td>
+                            <td id="total-gain" class="gain">-</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <!-- Recommendations -->
+            <div class="card full-width">
+                <div class="card-header">
+                    <div class="icon">💡</div>
+                    <h2>Recommandations Spécifiques</h2>
+                </div>
+                <div id="marketSpecificTitle" style="margin-bottom: 15px; font-weight: 600; color: var(--primary);"></div>
+                <ul class="recommendations" id="recommendations">
+                    <!-- Populated by JS -->
+                </ul>
+            </div>
+        </div>
+
+        <footer>
+            <div class="footer-brand">Artefact Ventures</div>
+            <p>Revenue Intelligence Platform • Optimisation des revenus pour PME B2B</p>
+            <p style="margin-top: 10px;">
+                <a href="https://artefactventures.com" target="_blank">artefactventures.com</a> •
+                Montréal, Québec
+            </p>
+            <p style="margin-top: 15px; opacity: 0.7;">
+                © 2025 Artefact Ventures. Tous droits réservés.
+            </p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
